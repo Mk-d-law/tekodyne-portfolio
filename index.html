@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TekoDyne — Augmentation through Automation</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300&family=Barlow+Condensed:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #2b3d3a;
+    --ink-light: #4a5e5a;
+    --teal: #2d5a52;
+    --teal-bright: #3d7a6f;
+    --teal-glow: #4fb8a4;
+    --cream: #f2ede4;
+    --cream-dark: #e8e2d8;
+    --warm-grey: #c8c2b4;
+    --accent: #1e4a42;
+    --white: #faf8f4;
+  }
+
+  html {
+    font-family: 'Barlow', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow: hidden;
+    height: 100%;
+  }
+
+  body {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ─── SLIDE CONTAINER ─── */
+  #deck {
+    display: flex;
+    width: 1000vw; /* 10 slides */
+    height: 100vh;
+    transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  .slide {
+    width: 100vw;
+    height: 100vh;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── NAVIGATION ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 52px;
+    pointer-events: none;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: all;
+    cursor: pointer;
+  }
+
+  .nav-logo img { width: 50px; height: 50px; }
+
+  .nav-wordmark {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: 0.12em;
+    color: var(--teal);
+    text-transform: uppercase;
+  }
+
+  .nav-dots {
+    display: flex;
+    gap: 8px;
+    pointer-events: all;
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--warm-grey);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    outline: none;
+  }
+
+  .dot.active {
+    background: var(--teal);
+    transform: scale(1.4);
+  }
+
+  /* ─── SLIDE ARROWS ─── */
+  .slide-arrows {
+    position: fixed;
+    bottom: 40px;
+    right: 52px;
+    z-index: 100;
+    display: flex;
+    gap: 12px;
+    pointer-events: all;
+  }
+
+  .arr-btn {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid var(--teal);
+    background: transparent;
+    color: var(--teal);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s;
+    font-size: 1.1rem;
+  }
+
+  .arr-btn:hover {
+    background: var(--teal);
+    color: var(--white);
+  }
+
+  .arr-btn:disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+  }
+
+  .slide-counter {
+    position: fixed;
+    bottom: 50px;
+    left: 52px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: var(--ink-light);
+    z-index: 100;
+  }
+
+  /* ─── DOTTED BG PATTERN ─── */
+  .dot-bg {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, #c5bfb3 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  /* ─── SLIDE 1: HERO ─── */
+  #s1 { background: var(--cream); justify-content: center; align-items: center; }
+
+  .hero-content {
+    text-align: center;
+    z-index: 2;
+    position: relative;
+  }
+
+  .hero-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--teal-bright);
+    margin-bottom: 28px;
+    display: block;
+  }
+
+  .hero-logo-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 12px;
+  }
+
+  .hero-logo-icon { width: 500px; height: 70px; }
+
+  .hero-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(4rem, 10vw, 8rem);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--teal);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .hero-tagline {
+    font-family: 'Barlow', sans-serif;
+    font-size: clamp(1rem, 2.2vw, 1.5rem);
+    font-weight: 300;
+    color: var(--ink-light);
+    letter-spacing: 0.08em;
+    margin-top: 16px;
+    margin-bottom: 52px;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--teal);
+    color: var(--white);
+    padding: 14px 36px;
+    border-radius: 100px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: pointer;
+    border: none;
+  }
+
+  .hero-cta:hover { background: var(--teal-bright); transform: translateY(-2px); }
+
+  /* corner bracket decoration */
+  .bracket { position: absolute; width: 200px; height: 160px; }
+  .bracket-tl { top: 80px; left: 40px; border-top: 1.5px solid var(--warm-grey); border-left: 1.5px solid var(--warm-grey); border-radius: 16px 0 0 0; }
+  .bracket-tr { top: 80px; right: 40px; border-top: 1.5px solid var(--warm-grey); border-right: 1.5px solid var(--warm-grey); border-radius: 0 16px 0 0; }
+  .bracket-bl { bottom: 80px; left: 40px; border-bottom: 1.5px solid var(--warm-grey); border-left: 1.5px solid var(--warm-grey); border-radius: 0 0 0 16px; }
+  .bracket-br { bottom: 80px; right: 40px; border-bottom: 1.5px solid var(--warm-grey); border-right: 1.5px solid var(--warm-grey); border-radius: 0 0 16px 0; }
+
+  /* ─── SLIDE 2: WHO WE ARE ─── */
+  #s2 { background: var(--teal); }
+
+  .s2-inner {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 100px 80px 80px;
+    gap: 80px;
+  }
+
+  .s2-left {}
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  #s2 .section-label { color: var(--teal-glow); }
+
+  .slide-headline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  #s2 .slide-headline {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    color: var(--white);
+  }
+
+  .s2-body {
+    color: rgba(255,255,255,0.7);
+    font-size: 1rem;
+    line-height: 1.75;
+    font-weight: 300;
+    margin-top: 28px;
+  }
+
+  .s2-body strong { color: var(--white); font-weight: 600; }
+
+  .s2-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .s2-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 24px 20px;
+    backdrop-filter: blur(6px);
+  }
+
+  .s2-card-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--teal-glow);
+    line-height: 1;
+  }
+
+  .s2-card-label {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.55);
+    margin-top: 6px;
+    line-height: 1.4;
+    font-weight: 300;
+  }
+
+  /* dot bg dark version */
+  .dot-bg-dark {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+  }
+
+  /* ─── SLIDE 3: INDUSTRIES ─── */
+  #s3 { background: var(--cream); }
+
+  .s3-inner {
+    position: relative; z-index: 2;
+    height: 100%;
+    padding: 100px 80px 80px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s3-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 52px;
+  }
+
+  #s3 .section-label { color: var(--teal-bright); }
+
+  #s3 .slide-headline {
+    font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+    color: var(--teal);
+    margin-top: 8px;
+  }
+
+  .s3-sub {
+    font-size: 0.92rem;
+    color: var(--ink-light);
+    max-width: 320px;
+    text-align: right;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .industries-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    flex: 1;
+  }
+
+  .ind-card {
+    background: var(--white);
+    border: 1px solid var(--cream-dark);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    cursor: default;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(43, 61, 58, 0.05);
+  }
+
+  .ind-card:hover {
+    border-color: var(--teal);
+    transform: translateY(-6px);
+    box-shadow: 0 12px 32px rgba(45, 90, 82, 0.15);
+  }
+
+  .ind-image {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    background: var(--cream-dark);
+  }
+
+  .ind-content {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .ind-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+  }
+
+  .ind-desc {
+    font-size: 0.8rem;
+    color: var(--ink-light);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .ind-features {
+    font-size: 0.75rem;
+    color: var(--ink-light);
+    line-height: 1.8;
+    margin-top: 8px;
+  }
+
+  .ind-features li {
+    margin-left: 16px;
+    list-style-type: disc;
+  }
+
+  /* ─── SLIDE 4: WHAT WE DO ─── */
+  #s4 { background: var(--ink); }
+
+  #s4b { background: var(--ink); }
+
+  #s4c { background: var(--ink); }
+
+  .s4-inner {
+    position: relative; z-index: 2;
+    height: 100%;
+    padding: 100px 80px 80px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s4-top {
+    margin-bottom: 44px;
+  }
+
+  #s4 .section-label { color: var(--teal-glow); }
+  #s4 .slide-headline { font-size: clamp(2.2rem, 4.5vw, 3.8rem); color: var(--white); margin-top: 8px; }
+
+  #s4b .section-label { color: var(--teal-glow); }
+  #s4b .slide-headline { font-size: clamp(2.2rem, 4.5vw, 3.8rem); color: var(--white); margin-top: 8px; }
+
+  #s4c .section-label { color: var(--teal-glow); }
+  #s4c .slide-headline { font-size: clamp(2.2rem, 4.5vw, 3.8rem); color: var(--white); margin-top: 8px; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    flex: 1;
+  }
+
+  .svc-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 24px 20px;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .svc-media {
+    width: 100%;
+    height: 160px;
+    background: rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .svc-media video,
+  .svc-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .svc-content {
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .svc-card:hover {
+    background: rgba(79, 184, 164, 0.08);
+    border-color: var(--teal-glow);
+    transform: translateY(-3px);
+  }
+
+  .svc-card .tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--teal-glow);
+    padding: 4px 10px;
+    background: rgba(79, 184, 164, 0.1);
+    border-radius: 100px;
+    width: fit-content;
+  }
+
+  .svc-card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.25;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .svc-card p {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.55;
+    font-weight: 300;
+    flex: 1;
+  }
+
+  .svc-arrow {
+    font-size: 1.1rem;
+    color: var(--teal-glow);
+    opacity: 0;
+    transition: opacity 0.25s;
+    margin-top: auto;
+  }
+
+  .svc-card:hover .svc-arrow { opacity: 1; }
+
+  /* ─── SLIDE 5: VALUE PROPOSITION ─── */
+  #s5 { background: var(--cream); }
+
+  .s5-inner {
+    position: relative; z-index: 2;
+    height: 100%;
+    padding: 100px 80px 80px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #s5 .section-label { color: var(--teal-bright); }
+  #s5 .slide-headline { font-size: clamp(2.2rem, 4.5vw, 3.8rem); color: var(--teal); margin-top: 8px; }
+
+  .vp-layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 60px;
+    flex: 1;
+    margin-top: 48px;
+    align-items: start;
+  }
+
+  .vp-left {}
+
+  .vp-quote {
+    font-size: 1.4rem;
+    font-weight: 300;
+    color: var(--ink);
+    line-height: 1.65;
+    border-left: 3px solid var(--teal);
+    padding-left: 24px;
+    margin-bottom: 32px;
+  }
+
+  .vp-quote em { font-style: italic; color: var(--teal-bright); }
+
+  .vp-contact {
+    background: var(--teal);
+    border-radius: 20px;
+    padding: 28px;
+    color: var(--white);
+  }
+
+  .vp-contact h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+
+  .vp-contact p { font-size: 0.82rem; opacity: 0.7; line-height: 1.6; font-weight: 300; }
+
+  .vp-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    align-content: start;
+  }
+
+  .pillar {
+    background: var(--white);
+    border: 1px solid var(--cream-dark);
+    border-radius: 18px;
+    padding: 24px 22px;
+    transition: all 0.3s;
+  }
+
+  .pillar:hover {
+    border-color: var(--teal);
+    box-shadow: 0 12px 32px rgba(45, 90, 82, 0.08);
+    transform: translateY(-3px);
+  }
+
+  .pillar-icon { font-size: 1.6rem; margin-bottom: 12px; }
+
+  .pillar h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .pillar p { font-size: 0.78rem; color: var(--ink-light); line-height: 1.55; font-weight: 300; }
+
+  /* ─── SLIDE 6: ENGAGEMENT / PROCESS ─── */
+  #s6 { background: var(--teal); }
+
+  .s6-inner {
+    position: relative; z-index: 2;
+    height: 100%;
+    padding: 100px 80px 80px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #s6 .section-label { color: var(--teal-glow); }
+  #s6 .slide-headline { font-size: clamp(2.2rem, 4.5vw, 3.8rem); color: var(--white); margin-top: 8px; }
+
+  .process-steps {
+    display: flex;
+    gap: 0;
+    flex: 1;
+    margin-top: 52px;
+    align-items: center;
+  }
+
+  .process-step {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 28px 0 0;
+  }
+
+  .process-step::after {
+    content: '→';
+    position: absolute;
+    right: -8px;
+    top: 38px;
+    color: rgba(255,255,255,0.25);
+    font-size: 1.4rem;
+    z-index: 2;
+  }
+
+  .process-step:last-child::after { display: none; }
+
+  .step-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--teal-glow);
+    margin-bottom: 20px;
+  }
+
+  .step-icon-wrap {
+    width: 76px; height: 76px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 20px;
+    transition: all 0.3s;
+  }
+
+  .process-step:hover .step-icon-wrap {
+    background: rgba(79, 184, 164, 0.2);
+    border-color: var(--teal-glow);
+  }
+
+  .step-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--white);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+
+  .step-desc {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* ─── SLIDE 7: TEAM + CONTACT ─── */
+  #s7 { background: var(--cream); }
+
+  .s7-inner {
+    position: relative; z-index: 2;
+    height: 100%;
+    padding: 100px 80px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 72px;
+  }
+
+  #s7 .section-label { color: var(--teal-bright); }
+  #s7 .slide-headline { font-size: clamp(2.2rem, 4vw, 3.2rem); color: var(--teal); margin-top: 8px; }
+
+  .s7-left { display: flex; flex-direction: column; }
+
+  .team-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 36px;
+    flex: 1;
+  }
+
+  .team-card {
+    background: var(--white);
+    border: 1px solid var(--cream-dark);
+    border-radius: 20px;
+    padding: 24px 24px;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 20px;
+    align-items: center;
+    transition: all 0.3s;
+  }
+
+  .team-card:hover {
+    border-color: var(--teal);
+    box-shadow: 0 12px 32px rgba(45, 90, 82, 0.08);
+  }
+
+  .team-avatar {
+    width: 64px; height: 64px;
+    border-radius: 16px;
+    background: var(--cream-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--teal);
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+
+  .team-info h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .team-info p {
+    font-size: 0.78rem;
+    color: var(--ink-light);
+    line-height: 1.55;
+    font-weight: 300;
+    margin-top: 4px;
+  }
+
+  .s7-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .s7-ethos {
+    padding: 36px;
+    background: var(--teal);
+    border-radius: 24px;
+    margin-bottom: 20px;
+  }
+
+  .s7-ethos h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--teal-glow);
+    margin-bottom: 14px;
+  }
+
+  .s7-ethos p {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.75;
+    font-weight: 300;
+  }
+
+  .s7-ethos p strong { color: var(--white); font-weight: 500; }
+
+  .s7-contact-block {
+    background: var(--white);
+    border: 1px solid var(--cream-dark);
+    border-radius: 24px;
+    padding: 28px 32px;
+  }
+
+  .s7-contact-block h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--teal);
+    margin-bottom: 18px;
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: var(--ink-light);
+    font-weight: 300;
+  }
+
+  .contact-row .ci { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+  .contact-row a { color: var(--teal); text-decoration: none; }
+  .contact-row a:hover { text-decoration: underline; }
+
+  .moto-footer {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--warm-grey);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* ─── SLIDE TRANSITIONS ─── */
+  .slide > * { transition: opacity 0.4s ease 0.3s, transform 0.5s ease 0.25s; }
+  .slide.entering > * { opacity: 0; transform: translateY(20px); }
+  .slide.visible > * { opacity: 1; transform: translateY(0); }
+
+  /* ─── MOBILE NOTICE ─── */
+  .mobile-notice {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background: linear-gradient(135deg, var(--ink) 0%, var(--teal) 100%);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    gap: 30px;
+    padding: 20px;
+  }
+
+  .mobile-notice h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--cream);
+    line-height: 1.2;
+  }
+
+  .mobile-notice p {
+    font-size: 1.25rem;
+    color: var(--cream);
+    max-width: 500px;
+    line-height: 1.6;
+  }
+
+  .mobile-notice .icon {
+    font-size: 5rem;
+  }
+
+  @media (max-width: 1024px) {
+    .mobile-notice {
+      display: flex;
+    }
+
+    nav, #deck {
+      display: none;
+    }
+  }
+
+  /* TEAL GLOW on dark slides */
+  .teal-glow-orb {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(79,184,164,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- MOBILE NOTICE -->
+<div class="mobile-notice">
+  <div class="icon">💻</div>
+  <h2>Please Open on Desktop</h2>
+  <p>This portfolio is optimized for desktop viewing. For the best experience, please visit this site on your computer.</p>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="goTo(0)">
+    <img src="logo.png" alt="TekoDyne Logo" style="width: 200px; height: 40px;">
+  </div>
+  <div class="nav-dots" id="navDots"></div>
+</nav>
+
+<!-- DECK -->
+<div id="deck">
+
+  <!-- SLIDE 1: HERO -->
+  <section class="slide" id="s1">
+    <div class="dot-bg"></div>
+    <div class="bracket bracket-tl"></div>
+    <div class="bracket bracket-tr"></div>
+    <div class="bracket bracket-bl"></div>
+    <div class="bracket bracket-br"></div>
+    <div class="hero-content">
+      <span class="hero-tag">Engineering Consultancy · Industrial Automation</span>
+      <div class="hero-logo-wrap">
+        <img src="logo.png" alt="TekoDyne Logo" class="hero-logo-icon">
+      </div>
+      <p class="hero-tagline">Augmentation through Automation</p>
+      <button class="hero-cta" onclick="goTo(1)">Explore Our Work &nbsp;→</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: WHO WE ARE -->
+  <section class="slide" id="s2">
+    <div class="dot-bg-dark"></div>
+    <div class="teal-glow-orb" style="top:-100px;right:-80px;"></div>
+    <div class="s2-inner">
+      <div class="s2-left">
+        <span class="section-label">Who We Are</span>
+        <h2 class="slide-headline">Built to<br>Move Fast.<br>Ready to<br>Scale Faster.</h2>
+        <p class="s2-body">
+          TekoDyne is an engineering consultancy specializing exclusively in <strong>next-generation robotic industrial automation</strong> for high-mix manufacturing environments.<br><br>
+          We connect every stage—from <strong>concept to commissioning</strong>—by integrating mechanical design, controls engineering, process automation, software, and data science into one cohesive solution.<br><br>
+          We translate rapidly evolving robotic innovations into <strong>turnkey production solutions</strong> that modernize factory floors.
+        </p>
+      </div>
+      <div class="s2-right">
+        <div class="s2-card">
+          <div class="s2-card-num">100%</div>
+          <div class="s2-card-label">R&D-led Industrial Automation</div>
+        </div>
+        <div class="s2-card">
+          <div class="s2-card-num">5</div>
+          <div class="s2-card-label">Core Engineering Disciplines</div>
+        </div>
+        <div class="s2-card">
+          <div class="s2-card-num">7×</div>
+          <div class="s2-card-label">Manufacturing Scale — Delivered</div>
+        </div>
+        <div class="s2-card">
+          <div class="s2-card-num">360°</div>
+          <div class="s2-card-label">Concept to Commissioning</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: INDUSTRIES -->
+  <section class="slide" id="s3">
+    <div class="dot-bg"></div>
+    <div class="s3-inner">
+      <div class="s3-top">
+        <div>
+          <span class="section-label">Industries We Serve</span>
+          <h2 class="slide-headline">Where We<br>Deliver</h2>
+        </div>
+        <p class="s3-sub">We operate across a broad spectrum of manufacturing and production sectors — wherever automation unlocks scale.</p>
+      </div>
+      <div class="industries-grid">
+        <div class="ind-card">
+          <img class="ind-image" src="industry-image/manufacturing.jpg" alt="Manufacturing">
+          <div class="ind-content">
+            <div class="ind-name">Manufacturing</div>
+            <p class="ind-desc">Assembly lines and high-mix production automation at scale.</p>
+            <ul class="ind-features">
+              <li>Pick & place systems</li>
+              <li>Part assembly</li>
+              <li>Quality inspection</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ind-card">
+          <img class="ind-image" src="industry-image/pharma.webp" alt="Pharma">
+          <div class="ind-content">
+            <div class="ind-name">Pharma</div>
+            <p class="ind-desc">GMP-compliant automation for vial handling and lab processes.</p>
+            <ul class="ind-features">
+              <li>Vial & tube handling</li>
+              <li>Well plate robotics</li>
+              <li>GMP compliance</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ind-card">
+          <img class="ind-image" src="industry-image/automotive.jpg" alt="Automotive">
+          <div class="ind-content">
+            <div class="ind-name">Automotive</div>
+            <p class="ind-desc">Welding cells and quality inspection automation for automotive lines.</p>
+            <ul class="ind-features">
+              <li>Robotic welding</li>
+              <li>Part manipulation</li>
+              <li>Inline inspection</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3B: INDUSTRIES (CONTINUED) -->
+  <section class="slide" id="s3b">
+    <div class="dot-bg"></div>
+    <div class="s3-inner">
+      <div class="s3-top">
+        <div>
+          <span class="section-label">Industries We Serve</span>
+          <h2 class="slide-headline">Where We<br>Deliver</h2>
+        </div>
+        <p class="s3-sub">We operate across a broad spectrum of manufacturing and production sectors — wherever automation unlocks scale.</p>
+      </div>
+      <div class="industries-grid">
+        <div class="ind-card">
+          <img class="ind-image" src="industry-image/electronics.jpg" alt="Electronics">
+          <div class="ind-content">
+            <div class="ind-name">Electronics</div>
+            <p class="ind-desc">PCB handling, battery assembly, and EV component automation.</p>
+            <ul class="ind-features">
+              <li>PCB handling</li>
+              <li>Battery assembly</li>
+              <li>Micro-manipulation</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ind-card">
+          <img class="ind-image" src="industry-image/metal fab.jpg" alt="Metal Fabrication">
+          <div class="ind-content">
+            <div class="ind-name">Metal Fabrication</div>
+            <p class="ind-desc">Robotic welding and structural metal process automation.</p>
+            <ul class="ind-features">
+              <li>Robotic welding</li>
+              <li>Polishing & grinding</li>
+              <li>Metal processing</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ind-card">
+          <img class="ind-image" src="industry-image/packaging.webp" alt="Packaging">
+          <div class="ind-content">
+            <div class="ind-name">Packaging</div>
+            <p class="ind-desc">End-of-line palletising and intelligent sortation systems.</p>
+            <ul class="ind-features">
+              <li>Palletising</li>
+              <li>Pick & place</li>
+              <li>Sortation systems</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: WHAT WE DO -->
+  <section class="slide" id="s4">
+    <div class="dot-bg-dark"></div>
+    <div class="teal-glow-orb" style="bottom:-100px;left:-80px;"></div>
+    <div class="s4-inner">
+      <div class="s4-top">
+        <span class="section-label">What We Build</span>
+        <h2 class="slide-headline">Our Solutions<br>& Capabilities</h2>
+      </div>
+      <div class="services-grid">
+        <div class="svc-card">
+          <div class="svc-media">
+            <img src="solutions/Single-Sided_Magnetic_End-of-Arm_Tooling_EOAT_benefits.webp" alt="Custom End-of-Arm Tooling">
+          </div>
+          <div class="svc-content">
+            <span class="tag">Product</span>
+            <h3>Custom End-of-Arm Tooling</h3>
+            <p>Bespoke grippers, pneumatic & vacuum arrays, force-feedback tools, and multi-function end effectors engineered as a seamless extension of the engineer's mind.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-media">
+            <img src="solutions/tekostudio-platform.webp" alt="Unified Automation Platform">
+          </div>
+          <div class="svc-content">
+            <span class="tag">Platform</span>
+            <h3>Unified Automation Platform</h3>
+            <p>Vendor-agnostic real-time control software integrating robotic arms, PLCs, vision systems, I/O, sensors, and IoT analytics — scalable to full factory automation.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-media">
+            <img src="solutions/turn-key.gif" alt="Turn-Key Robotic Workcells">
+          </div>
+          <div class="svc-content">
+            <span class="tag">Service</span>
+            <h3>Turn-Key Robotic Workcells</h3>
+            <p>Fully enclosed robotic arm cells designed, built, integrated, and deployed — optimised for speed, accuracy, and safety with zero guesswork.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-media">
+            <video autoplay muted loop>
+              <source src="solutions/custom-solution.mp4" type="video/mp4">
+              <img src="solutions/spm.jpg" alt="Custom Solution R&D">
+            </video>
+          </div>
+          <div class="svc-content">
+            <span class="tag">R&D</span>
+            <h3>Custom Solution R&D</h3>
+            <p>From first principles to field-ready — in-house development roadmaps for novel automation challenges no off-the-shelf system can solve.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4B: WHAT WE DO (CONTINUED) -->
+  <section class="slide" id="s4b">
+    <div class="dot-bg-dark"></div>
+    <div class="teal-glow-orb" style="bottom:-100px;left:-80px;"></div>
+    <div class="s4-inner">
+      <div class="s4-top">
+        <span class="section-label">What We Build</span>
+        <h2 class="slide-headline">Our Solutions<br>& Capabilities</h2>
+      </div>
+      <div class="services-grid">
+        <div class="svc-card">
+          <div class="svc-media">
+            <video autoplay muted loop>
+              <source src="solutions/Welding Robots and System.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="svc-content">
+            <span class="tag">Application</span>
+            <h3>Robotic Welding Systems</h3>
+            <p>Fully automated arc and spot welding cells with path programming, seam tracking, and fixture integration for structural and precision weldments.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-media">
+            <video autoplay muted loop>
+              <source src="solutions/Robotic Part Inspection.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="svc-content">
+            <span class="tag">Application</span>
+            <h3>Robotic Part Inspection</h3>
+            <p>Vision-guided inspection systems with machine learning defect detection — inline quality gates that eliminate manual checks.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-media">
+            <img src="solutions/well-plate-handling.gif" alt="Tube & Well Plate Handling">
+          </div>
+          <div class="svc-content">
+            <span class="tag">Application</span>
+            <h3>Tube & Well Plate Handling</h3>
+            <p>Robotic lab automation for pharma — precise tube management, well plate picking, capping/decapping, and sample tracking integrations.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-media">
+            <video autoplay muted loop>
+              <source src="solutions/Metal polishing.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="svc-content">
+            <span class="tag">Application</span>
+            <h3>Metal Polishing & Finishing</h3>
+            <p>Force-controlled robotic polishing, deburring, and surface finishing for consistent, repeatable results across complex geometries.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4C: WHAT WE DO (CONTINUED) -->
+  <section class="slide" id="s4c">
+    <div class="dot-bg-dark"></div>
+    <div class="teal-glow-orb" style="bottom:-100px;left:-80px;"></div>
+    <div class="s4-inner">
+      <div class="s4-top">
+        <span class="section-label">What We Build</span>
+        <h2 class="slide-headline">Our Solutions<br>& Capabilities</h2>
+      </div>
+      <div class="services-grid">
+        <div class="svc-card">
+          <div class="svc-media">
+            <img src="solutions/manipulator.gif" alt="Advanced Manipulator Systems">
+          </div>
+          <div class="svc-content">
+            <span class="tag">Capability</span>
+            <h3>Advanced Manipulator Systems</h3>
+            <p>Multi-axis, high-payload robotic arms engineered for complex manipulation and reach where standard robots cannot perform.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-media">
+            <img src="solutions/digital twin.jpg" alt="Rapid Simulation & Digital Twin">
+          </div>
+          <div class="svc-content">
+            <span class="tag">Capability</span>
+            <h3>Rapid Simulation & Digital Twin</h3>
+            <p>Digital twins and offline programming for cycle time estimation, throughput validation, and safety verification before materials enter the system.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-media">
+            <img src="solutions/spm.jpg" alt="Special Purpose Machines">
+          </div>
+          <div class="svc-content">
+            <span class="tag">Application</span>
+            <h3>Special Purpose Machines</h3>
+            <p>Custom-engineered SPMs for assembly, packaging, and niche manufacturing tasks — designed where no standard machine exists.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-media">
+            <img src="solutions/warehouse.gif" alt="Robotic Warehouse Management">
+          </div>
+          <div class="svc-content">
+            <span class="tag">Application</span>
+            <h3>Robotic Warehouse Management</h3>
+            <p>Automated material handling, putaway, retrieval, and sortation systems for high-velocity warehouse and fulfilment environments.</p>
+            <span class="svc-arrow">↗</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: VALUE PROPOSITION -->
+  <section class="slide" id="s5">
+    <div class="dot-bg"></div>
+    <div class="s5-inner">
+      <div>
+        <span class="section-label">Value Proposition</span>
+        <h2 class="slide-headline">The Gold Standard<br>in Automation</h2>
+      </div>
+      <div class="vp-layout">
+        <div class="vp-left">
+          <p class="vp-quote">We don't just provide automation — we provide <em>augmentation</em>.</p>
+          <div class="vp-contact">
+            <h4>Ready to Automate?</h4>
+            <p>From a single workcell to a fully lights-out factory — we scale with your ambition. Start the conversation today.</p>
+            <br>
+            <a href="mailto:contact@tekodyne.com" style="color:var(--teal-glow);font-size:0.85rem;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.1em;text-transform:uppercase;">contact@tekodyne.com →</a>
+          </div>
+        </div>
+        <div class="vp-pillars">
+          <div class="pillar">
+            <div class="pillar-icon">⭐</div>
+            <h3>Deep Domain Expertise</h3>
+            <p>100% R&D-led industrial automation with in-house development roadmaps built on real engineering depth.</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">🔄</div>
+            <h3>Vendor Agnostic</h3>
+            <p>Competitive multi-vendor sourcing ensures you get the best solution — not the one tied to a brand relationship.</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">📐</div>
+            <h3>Scalable Architecture</h3>
+            <p>Start with one automation cell. Expand seamlessly to a lights-out factory. Every system is designed to grow.</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">⚡</div>
+            <h3>Rapid Development</h3>
+            <p>Rapid prototyping with reliable accuracy. Digital twin validation reduces risk before the first bolt is tightened.</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">🌱</div>
+            <h3>Built-in Sustainability</h3>
+            <p>ESG principles embedded in design — energy-efficient drives, lean layouts, and reduced material waste by default.</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">✅</div>
+            <h3>Regulatory Compliant</h3>
+            <p>Strict adherence to all relevant safety and industry regulations. Full compliance is non-negotiable, not an afterthought.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: PROCESS -->
+  <section class="slide" id="s6">
+    <div class="dot-bg-dark"></div>
+    <div class="teal-glow-orb" style="top:50%;right:-100px;transform:translateY(-50%);"></div>
+    <div class="s6-inner">
+      <div>
+        <span class="section-label">Engagement Model</span>
+        <h2 class="slide-headline">Clear Process.<br>Real Outcomes.</h2>
+      </div>
+      <div class="process-steps">
+        <div class="process-step">
+          <span class="step-num">01</span>
+          <div class="step-icon-wrap">🤝</div>
+          <div class="step-title">Client Engagement</div>
+          <p class="step-desc">Discovery sessions to understand your process challenges, production targets, and automation readiness.</p>
+        </div>
+        <div class="process-step">
+          <span class="step-num">02</span>
+          <div class="step-icon-wrap">🔬</div>
+          <div class="step-title">Feasibility & Simulation</div>
+          <p class="step-desc">Digital twin modelling, cycle time analysis, and ROI validation — rigorous proof before commitment.</p>
+        </div>
+        <div class="process-step">
+          <span class="step-num">03</span>
+          <div class="step-icon-wrap">📐</div>
+          <div class="step-title">Detailed Design & Build</div>
+          <p class="step-desc">Full mechanical, controls, and software engineering executed in-house with precision and speed.</p>
+        </div>
+        <div class="process-step">
+          <span class="step-num">04</span>
+          <div class="step-icon-wrap">🚀</div>
+          <div class="step-title">Deployment & Launch</div>
+          <p class="step-desc">On-site installation, integration, operator training, and commissioning to full production rate.</p>
+        </div>
+        <div class="process-step">
+          <span class="step-num">05</span>
+          <div class="step-icon-wrap">📊</div>
+          <div class="step-title">Performance & Lifecycle</div>
+          <p class="step-desc">Continuous monitoring, OTA updates, predictive maintenance, and lifecycle support for sustained performance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: TEAM + CONTACT -->
+  <section class="slide" id="s7">
+    <div class="dot-bg"></div>
+    <div class="s7-inner">
+      <div class="s7-left">
+        <span class="section-label">Founding Team</span>
+        <h2 class="slide-headline">The Originals<br>Who Sparked<br>the Mission</h2>
+        <div class="team-cards">
+          <div class="team-card">
+            <div class="team-avatar">M</div>
+            <div class="team-info">
+              <h3>Manish</h3>
+              <p>Electromechanical systems design · Mechanical Engineering · Additive Manufacturing · Rapid Prototyping · Client Relations & Business Leadership</p>
+            </div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">S</div>
+            <div class="team-info">
+              <h3>Srujan</h3>
+              <p>MSc Robotics — UMD · Published Researcher · Ex-Scientist · Practical automation cell engineering · India robotics community leader</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="s7-right">
+        <div class="s7-ethos">
+          <h3>Our Vision</h3>
+          <p>To transform every factory floor into a canvas for human creativity by uniting <strong>Teko</strong> (human skill) and <strong>Dyne</strong> (machine power).<br><br>We amplify human potential through intelligent, intuitive industrial tools that make manufacturing more agile, accessible, and impactful.</p>
+        </div>
+        <div class="s7-contact-block">
+          <h3>Say Hello</h3>
+          <div class="contact-row">
+            <span class="ci">✉️</span>
+            <span><a href="mailto:contact@tekodyne.com">contact@tekodyne.com</a></span>
+          </div>
+          <div class="contact-row">
+            <span class="ci">📞</span>
+            <span>76749 77999 · 90305 35563</span>
+          </div>
+          <div class="contact-row">
+            <span class="ci">📍</span>
+            <span>Flat 803, 8th Floor, Manjeera Majestic Commercial, Near JNTU, KPHB Colony, Hyderabad – 500072</span>
+          </div>
+          <div class="contact-row">
+            <span class="ci">🌐</span>
+            <span><a href="https://www.tekodyne.com" target="_blank">www.tekodyne.com</a></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /deck -->
+
+<!-- FOOTER MOTO (slides 1-6) -->
+<div class="moto-footer" id="motoFooter">Augmentation through Automation · TekoDyne</div>
+
+<!-- ARROWS -->
+<div class="slide-arrows">
+  <button class="arr-btn" id="btnPrev" onclick="prev()" disabled>←</button>
+  <button class="arr-btn" id="btnNext" onclick="next()">→</button>
+</div>
+<div class="slide-counter" id="slideCounter">01 / 10</div>
+
+<script>
+  const TOTAL = 10;
+  let current = 0;
+  let isAnimating = false;
+
+  const deck = document.getElementById('deck');
+  const dotsContainer = document.getElementById('navDots');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const counter = document.getElementById('slideCounter');
+
+  // Build dots
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsContainer.appendChild(d);
+  }
+
+  function goTo(n) {
+    if (isAnimating || n === current) return;
+    if (n < 0 || n >= TOTAL) return;
+    isAnimating = true;
+    current = n;
+    deck.style.transform = `translateX(-${current * 100}vw)`;
+    updateUI();
+    setTimeout(() => { isAnimating = false; }, 900);
+  }
+
+  function next() { goTo(current + 1); }
+  function prev() { goTo(current - 1); }
+
+  function updateUI() {
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+    btnPrev.disabled = current === 0;
+    btnNext.disabled = current === TOTAL - 1;
+    counter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(TOTAL).padStart(2, '0');
+  }
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prev();
+  });
+
+  // Wheel / trackpad
+  let wheelCooldown = false;
+  document.addEventListener('wheel', e => {
+    if (wheelCooldown) return;
+    wheelCooldown = true;
+    if (e.deltaY > 0 || e.deltaX > 0) next();
+    else prev();
+    setTimeout(() => { wheelCooldown = false; }, 900);
+  }, { passive: true });
+
+  // Touch swipe
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(dx) > 50) { dx > 0 ? next() : prev(); }
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
